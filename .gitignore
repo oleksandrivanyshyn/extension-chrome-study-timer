@@ -1,1 +1,4 @@
 .idea
+.prettierrc
+node_modules
+package*
