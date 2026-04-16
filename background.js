@@ -1,13 +1,13 @@
 chrome.alarms.create('pomodoroTimer', { periodInMinutes: 1 / 60 });
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === 'pomodoroTimer') {
-    chrome.storage.local.get(['timer', 'isRunning'], (res) => {
+    chrome.storage.local.get(['timer', 'isRunning', 'timeOption'], (res) => {
       if (res.isRunning) {
         let timer = res.timer + 1;
         let isRunning = true;
-        if (timer === 60 * 25) {
+        if (timer === res.timeOption * 60) {
           this.registration.showNotification('Pomodoro Timer', {
-            body: '25 minutes have passed!',
+            body: `${res.timeOption} minutes have passed!`,
             icon: 'icon.png',
           });
           timer = 0;

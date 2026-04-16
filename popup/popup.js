@@ -1,11 +1,25 @@
 let tasks = [];
 
 function updateTime() {
-  chrome.storage.local.get(['timer'], (res) => {
+  chrome.storage.local.get(['timer', 'timeOption'], (res) => {
     const time = document.getElementById('time');
-    const minutes = String(25 - Math.ceil(res.timer / 60)).padStart(2, '0');
-    const seconds = String(60 - (res.timer % 60 || 60)).padStart(2, '0');
-    time.textContent = `${minutes}:${seconds}`;
+
+    const totalSeconds = (res.timeOption || 25) * 60;
+
+    const remainingSeconds = totalSeconds - res.timer;
+
+    if (remainingSeconds <= 0) {
+      time.textContent = '00:00';
+      return;
+    }
+
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+
+    const displayMins = String(mins).padStart(2, '0');
+    const displaySecs = String(secs).padStart(2, '0');
+
+    time.textContent = `${displayMins}:${displaySecs}`;
   });
 }
 updateTime();
