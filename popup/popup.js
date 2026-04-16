@@ -1,5 +1,31 @@
 let tasks = [];
 
+function updateTime() {
+  chrome.storage.local.get(['timer'], (res) => {
+    const time = document.getElementById('time');
+    const minutes = String(25 - Math.ceil(res.timer / 60)).padStart(2, '0');
+    const seconds = String(60 - (res.timer % 60 || 60)).padStart(2, '0');
+    time.textContent = `${minutes}:${seconds}`;
+  });
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+const startTimerBtn = document.getElementById('start-timer-btn');
+startTimerBtn.onclick = () => {
+  chrome.storage.local.get(['isRunning'], (res) => {
+    chrome.storage.local.set({ isRunning: !res.isRunning }, () => {
+      startTimerBtn.textContent = res.isRunning ? 'Start Timer' : 'Pause Timer';
+    });
+  });
+};
+const resetTimerBtn = document.getElementById('reset-timer-btn');
+resetTimerBtn.onclick = () => {
+  chrome.storage.local.set({ isRunning: false, timer: 0 }, () => {
+    startTimerBtn.textContent = 'Start Timer';
+  });
+};
+
 const addTaskBtn = document.getElementById('add-task-btn');
 addTaskBtn.addEventListener('click', () => addTask());
 chrome.storage.sync.get(['tasks'], (res) => {
